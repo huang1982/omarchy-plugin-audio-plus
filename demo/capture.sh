@@ -18,12 +18,12 @@ set -euo pipefail
 
 KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=$(dirname "$KIT")
-ID=ziryt.audio-demo
+ID=huang.audioplus-demo
 PLUGIN_DIR="$HOME/.config/omarchy/plugins/$ID"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/$ID"
 SHELL_DIR=/usr/share/omarchy/shell
-WORK="${XDG_RUNTIME_DIR:?}/ziryt-audio-capture"
-VIEWS=(playback recording output input configuration alsa pwtop graph)
+WORK="${XDG_RUNTIME_DIR:?}/huang-audioplus-capture"
+VIEWS=(playback recording output input configuration surround alsa pwtop graph)
 SECONDS_PER_VIEW=3
 
 qs_ipc() { qs -p "$SHELL_DIR" ipc call "$@"; }
@@ -56,6 +56,12 @@ up() {
   rm -rf "$STATE_DIR"
   mkdir -p "$STATE_DIR"
   cp "$KIT/data/graph.json" "$STATE_DIR/graph.json"
+  # Seed a picked 4.0 pair (and a non-zero delay) so the surround tab shows
+  # real selections in the preview instead of empty combos. disabled, so no
+  # "virtual sink missing" warning is drawn over it.
+  cat >"$STATE_DIR/surround.json" <<'JSON'
+{"main":"alsa_output.usb-Studio_Interface-00.analog-stereo","bluetooth":"bluez_output.00_11_22_33_44_55.1","enabled":false,"delayMs":150,"bassMode":"main","bass":"","centerMode":"main","center":""}
+JSON
 
   # The shell's Pipewire service and every command it runs follow these.
   kill_shell
@@ -128,8 +134,9 @@ shoot() {
   read -r w h < <(for view in "${VIEWS[@]}"; do magick identify -format '%w %h\n' "$WORK/$view-panel.png"; done |
     awk '{ if ($1 > w) w = $1; if ($2 > h) h = $2 } END { print w, h }')
 
-  # Preview: Graph and PW-TOP side by side, on the panel's background.
-  magick "$WORK/graph-panel.png" "$WORK/pwtop-panel.png" -background "$bg" -gravity north \
+  # Preview: the 4.0 surround tab next to the Graph, on the panel's
+  # background - the surround tab is what this fork adds.
+  magick "$WORK/surround-panel.png" "$WORK/graph-panel.png" -background "$bg" -gravity north \
     +smush 32 -bordercolor "$bg" -border 32 "$REPO/preview.png"
 
   # Walkthrough: a short clip per view, each cropped to its own panel and

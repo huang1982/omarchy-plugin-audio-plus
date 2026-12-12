@@ -12,9 +12,9 @@
 set -euo pipefail
 
 KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-RUN="${XDG_RUNTIME_DIR:?}/ziryt-audio-demo.d"
-CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/ziryt-audio-demo"
-REMOTE=ziryt-audio-demo
+RUN="${XDG_RUNTIME_DIR:?}/huang-audioplus-demo.d"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/huang-audioplus-demo"
+REMOTE=huang-audioplus-demo
 PULSE="$RUN/pulse"
 
 print_env() {

@@ -1,18 +1,18 @@
 #!/bin/bash
 
-# Builds ziryt.audio-demo: a copy of the plugin whose ALSA, card and Omarchy
+# Builds huang.audioplus-demo: a copy of the plugin whose ALSA, card and Omarchy
 # helper commands are canned (see shims/ and data/), with its own id, IPC
 # target and state dir so it never touches the real plugin or its state.
 # PipeWire data comes from the sandbox (sandbox.sh) through the shell's env.
 #
-#   demo/make-copy.sh [target-dir]   # default ~/.config/omarchy/plugins/ziryt.audio-demo
+#   demo/make-copy.sh [target-dir]   # default ~/.config/omarchy/plugins/huang.audioplus-demo
 
 set -euo pipefail
 
 KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SRC=$(dirname "$KIT")
-DEST=${1:-$HOME/.config/omarchy/plugins/ziryt.audio-demo}
-ID=ziryt.audio-demo
+DEST=${1:-$HOME/.config/omarchy/plugins/huang.audioplus-demo}
+ID=huang.audioplus-demo
 
 rm -rf "$DEST"
 mkdir -p "$DEST"
@@ -31,12 +31,13 @@ sed -i \
   "${files[@]}"
 
 sed -i \
-  -e "s|ipcTarget: \"omarchy.audio\"|ipcTarget: \"$ID\"|" \
-  -e "s|+ \"/omarchy/ziryt.audio\"|+ \"/omarchy/$ID\"|" \
+  -e "s|moduleName: \"[^\"]*\"|moduleName: \"$ID\"|" \
+  -e "s|ipcTarget: \"[^\"]*\"|ipcTarget: \"$ID\"|" \
+  -e "s|+ \"/omarchy/[^\"]*\"|+ \"/omarchy/$ID\"|" \
   -e "s|legacyStateDir: .*|legacyStateDir: \"/nonexistent\"|" \
   "$DEST/Panel.qml"
 
-# `qs ipc call ziryt.audio-demo.tour view graph` switches tabs for recordings.
+# `qs ipc call huang.audioplus-demo.tour view graph` switches tabs for recordings.
 sed -i '$d' "$DEST/Panel.qml"
 cat >>"$DEST/Panel.qml" <<QML
 

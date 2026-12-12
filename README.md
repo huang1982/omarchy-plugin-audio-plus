@@ -16,11 +16,12 @@ Omarchy 音频面板的**中文汉化增强版**：在 [Ziryt](https://github.co
 | 再上游 | Omarchy 内置部件 `omarchy.audio`，by David Heinemeier Hansson |
 | 许可证 | MIT（原始版权声明完整保留，见 [LICENSE](LICENSE)） |
 | 本分支 | 汉化、4.0 无线环绕、崩溃与缺陷修复，by huang |
+| 谁写的代码 | **AI 写的**：汉化、4.0 环绕实现与全部修复由 AI 编码助手（pi）在 huang 的需求与审查下完成；huang 负责定方向、逐项验收、跑完 198 个测试并决定合并 |
 | 上游原始 README | 存档于 [`docs/UPSTREAM-README.md`](docs/UPSTREAM-README.md) |
 | 插件 id | `huang.audioplus`（与上游 `ziryt.audio` 不同名，可共存） |
 | 市场显示名 | Audio Plus 4.0 无线环绕（市场里另有 `rtome85.audio-plus`、`pablohc.audio-plus` 两个同名插件，本插件靠 4.0 环绕与汉化区分） |
 
-本仓库是对上游的**复刻 + 增强**，不是重写：面板的八视图结构、状态文件格式、
+本仓库是对上游的**复刻 + 增强**，不是重写：面板的九视图结构、状态文件格式、
 Patchbay 拖拽接线等全部来自上游；我们只做下表所列改动。
 
 ## 相比上游增加了什么
@@ -96,7 +97,7 @@ rm -rf ~/.local/state/omarchy/huang.audioplus
 
 ## 功能（沿用上游）
 
-八个视图：
+九个视图：
 
 - **播放 / 录音**：每个输出、输入流的音量与静音
 - **输出 / 输入**：设备选择，带音量、静音、设为默认

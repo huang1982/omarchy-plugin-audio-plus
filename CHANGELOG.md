@@ -8,6 +8,9 @@
 
 首个「Audio Plus」发布版：上游 Extended Audio + 汉化 + 4.0 无线环绕 + 修复。
 
+本节列出的代码改动**由 AI 编码助手（pi）编写**，huang 提出需求、逐项审查、
+运行 `make test` / `make coverage` / 真机切换验证后合并。上游代码本身是 Ziryt 手写的。
+
 ### 新增
 
 - **4.0 无线后环绕**：FL/FR 走主输出、RL/RR 走蓝牙；主输出选蓝牙时前置随之改用蓝牙。

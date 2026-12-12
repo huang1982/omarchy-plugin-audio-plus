@@ -4,6 +4,28 @@
 [Ziryt/omarchy-plugin-audio](https://github.com/Ziryt/omarchy-plugin-audio) 记录如下。
 上游自身的变更史见 `docs/UPSTREAM-README.md`。
 
+## 4.0.1 — 2026-12-12
+
+响应 Omarchy 市场校验的两条 informational 提示，并为安全基线补文档。
+
+### 修复
+
+- **Qt 6.12 的 `Color` 遮蔽**：37 处裸 `Color.*` 全部改为 `Commons.Color.*`（11 个文件加
+  `import qs.Commons as Commons`）。市场静态检查报的 `qt612-unqualified-color` 消除，
+  45 个 QML 文件 `qmllint` 零告警。
+- **不再访问第一方插件服务**：`bar?.shell?.firstPartyServiceFor("omarchy.media")` 被
+  Omarchy 4.5+ 的第三方 facade 加固限制（市场报 `third-party-service-restricted`）。
+  改为 `Model.activeMprisPlayer(Mpris.players)` 自己挑正在播放的播放器，行为不变，
+  新增 `test_activeMprisPlayer` 覆盖（199 passed）。
+
+### 文档
+
+- 新增「权限边界」一节：唯一会改系统状态的动作是 4.0 环绕页的「应用/移除」——
+  写 `~/.config/pipewire/pipewire.conf.d/90-omarchy-surround-4.0.conf` 并
+  `systemctl --user restart pipewire pipewire-pulse wireplumber`（用户级，音频中断约 2 秒），
+  其余只读，不联网不下载。
+- 新增「Omarchy 4.5 / 4.6 兼容」一节。
+
 ## 4.0.0 — 2026-12-12
 
 首个「Audio Plus」发布版：上游 Extended Audio + 汉化 + 4.0 无线环绕 + 修复。

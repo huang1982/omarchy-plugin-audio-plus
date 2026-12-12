@@ -319,6 +319,20 @@ function streamLabel(node, players, streams) {
     || label) || "Stream"
 }
 
+// 第一方媒体服务的 facade 在 Omarchy 4.5+ 被限制，第三方插件改为自己挑：
+// 优先正在播放的播放器，没有在播就退回第一个播放器（暂停时高亮仍然对得上）。
+function activeMprisPlayer(players) {
+  if (!players) return null
+  var fallback = null
+  for (var i = 0; i < players.length; i++) {
+    var player = players[i]
+    if (!player) continue
+    if (player.isPlaying) return player
+    if (!fallback && player.canPlay) fallback = player
+  }
+  return fallback
+}
+
 function streamRepresentsPlayer(node, player, players, streams) {
   if (!node || !player) return false
   var playerLabel = mprisPlayerLabel(player)

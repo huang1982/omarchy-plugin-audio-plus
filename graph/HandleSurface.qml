@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "PortColors.js" as PortColors
 
 // The look shared by a port's dot and a stereo pair's pill, so the two
@@ -31,9 +32,9 @@ Rectangle {
   }
 
   radius: Math.min(Style.cornerRadius, width / 2, height / 2)
-  color: mixed(Color.popups.background, directionColor, colorShare)
+  color: mixed(Commons.Color.popups.background, directionColor, colorShare)
   border.width: emphasized || targeted || separated ? 2 : 0
-  border.color: emphasized || targeted ? Color.popups.text : Color.popups.background
+  border.color: emphasized || targeted ? Commons.Color.popups.text : Commons.Color.popups.background
   scale: targeted && !pill ? 1.25 : 1
 
   Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }

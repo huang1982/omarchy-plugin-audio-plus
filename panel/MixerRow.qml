@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Services.Pipewire
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import ".."
 import "../Model.js" as Model
@@ -171,7 +172,7 @@ CursorSurface {
       Rectangle {
         height: parent.height
         radius: height / 2
-        color: Color.accent
+        color: Commons.Color.accent
         opacity: mixerRow.rowMuted ? 0.25 : 0.75
         width: parent.width * mixerRow.displayedPeak
 

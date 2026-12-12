@@ -2,6 +2,7 @@ import QtQuick
 import QtQml.Models
 import QtQuick.Shapes
 import qs.Commons
+import qs.Commons as Commons
 import "GeometryUtils.js" as GeometryUtils
 
 // Bezier links plus the dashed preview of a connect drag.
@@ -39,7 +40,7 @@ Item {
     property var ctrl: GeometryUtils.linkControlPoints(seg.x1, seg.y1, seg.x2, seg.y2)
 
     // ShapePath has no `visible`; a zero stroke hides it.
-    strokeColor: root.graphView.connectUnlinks ? Color.urgent : Color.popups.text
+    strokeColor: root.graphView.connectUnlinks ? Commons.Color.urgent : Commons.Color.popups.text
     strokeWidth: root.graphView.connecting && segment ? 2 : 0
     fillColor: "transparent"
     strokeStyle: ShapePath.DashLine
@@ -82,7 +83,7 @@ Item {
           && !!root.graphView.portHandles[model.inputPortSerial]
       }
 
-      strokeColor: model.state === "active" ? Color.accent : Color.muted
+      strokeColor: model.state === "active" ? Commons.Color.accent : Commons.Color.muted
       strokeWidth: hasEndpoints ? 2 : 0
       fillColor: "transparent"
       capStyle: ShapePath.RoundCap

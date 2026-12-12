@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Shows its content in the panel or, detached, in a window of its own that
@@ -11,7 +12,7 @@ Item {
 
   required property string title
   property string fontFamily: Style.font.family
-  property color foreground: Color.popups.text
+  property color foreground: Commons.Color.popups.text
   property bool detached: false
   default property alias content: host.data
   // Room the detach button takes in the content's top-right corner.
@@ -62,7 +63,7 @@ Item {
     // Quickshell windows start shown; this one only opens on detach.
     visible: false
     title: root.title
-    color: Color.popups.background
+    color: Commons.Color.popups.background
     implicitWidth: 1100
     implicitHeight: 760
     onVisibleChanged: root.detached = visible

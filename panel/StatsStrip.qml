@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../profiler/PwProfilerModel.js" as PwProfilerModel
 
@@ -41,14 +42,14 @@ GridLayout {
   InfoValue {
     id: loadValue
     text: statsGrid.profiler.available ? PwProfilerModel.formatLoad(statsGrid.profiler.maxLoad) : "--"
-    color: statsGrid.profiler.maxLoad >= 0.8 ? Color.urgent : statsGrid.panel.bar.foreground
+    color: statsGrid.profiler.maxLoad >= 0.8 ? Commons.Color.urgent : statsGrid.panel.bar.foreground
     tip: statsGrid.panel.perClockLines(function(g) { return PwProfilerModel.formatLoad(g.medium) })
   }
 
   InfoLabel { text: "断音次数"; tip: statsGrid.panel.xrunTip }
   InfoValue {
     text: statsGrid.profiler.available ? statsGrid.profiler.xrunTotal : "--"
-    color: statsGrid.profiler.xrunTotal > 0 ? Color.urgent : statsGrid.panel.bar.foreground
+    color: statsGrid.profiler.xrunTotal > 0 ? Commons.Color.urgent : statsGrid.panel.bar.foreground
     tip: statsGrid.panel.xrunTip
 
     MouseArea {

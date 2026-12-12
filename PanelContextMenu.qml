@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Minimal right-click context menu, plain data entries ({label, action,
 // enabled, separator}) instead of a Menu/MenuItem tree — a native popup
@@ -40,9 +41,9 @@ Item {
     width: col.width + Style.space(16)
     height: col.implicitHeight + Style.space(8)
     radius: Style.cornerRadius
-    color: Color.menu.background
+    color: Commons.Color.menu.background
     border.width: 1
-    border.color: Color.menu.border
+    border.color: Commons.Color.menu.border
 
     Column {
       id: col
@@ -65,14 +66,14 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             height: 1
-            color: Color.menu.border
+            color: Commons.Color.menu.border
           }
 
           Rectangle {
             visible: !rowItem.modelData.separator
             anchors.fill: parent
             color: rowMouse.containsMouse && rowItem.modelData.enabled !== false
-              ? Color.menu.selectedBackground : "transparent"
+              ? Commons.Color.menu.selectedBackground : "transparent"
           }
 
           Text {
@@ -86,8 +87,8 @@ Item {
             elide: Text.ElideRight
             font.family: Style.font.family
             font.pixelSize: Style.font.body
-            color: rowItem.modelData.enabled === false ? Color.muted
-              : (rowMouse.containsMouse ? Color.menu.selectedText : Color.menu.text)
+            color: rowItem.modelData.enabled === false ? Commons.Color.muted
+              : (rowMouse.containsMouse ? Commons.Color.menu.selectedText : Commons.Color.menu.text)
           }
 
           MouseArea {

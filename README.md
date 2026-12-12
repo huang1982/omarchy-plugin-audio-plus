@@ -113,6 +113,30 @@ PW-TOP 与 Graph 可独立成窗口，面板关闭时继续刷新。面板可全
 Omarchy 4（Quattro）+ 标准安装自带的 `pipewire`、`libpulse`、`alsa-utils`。
 无需 root，不额外装包。
 
+## 权限边界
+
+市场安全基线会给本插件标一条 `service-management`（因为它会重启用户级音频服务），
+这里把边界写清楚：
+
+- **不需要 root / sudo / polkit**，全部以当前用户身份运行。
+- **唯一会改系统状态的动作**：在「4.0 环绕」页点「应用」或「移除」时，写
+  `~/.config/pipewire/pipewire.conf.d/90-omarchy-surround-4.0.conf`
+  （写前先备份成 `.bak`），然后执行
+  `systemctl --user restart pipewire pipewire-pulse wireplumber`
+  —— 用户级服务，不是系统服务，音频会中断约 2 秒。
+  除了你点这两个按钮，它不会自己重启任何东西。
+- 面板其余部分只读：读取 PipeWire 节点图、`pw-top` 统计、ALSA 硬件混音器；
+  音量/静音走 PipeWire 客户端 API。
+- **不联网、不下载、不执行远程代码**，没有自更新逻辑。
+
+
+## Omarchy 4.5 / 4.6 兼容
+
+- 颜色一律用 `import qs.Commons as Commons` 的 `Commons.Color.*`，避免 Qt 6.12 遮蔽裸
+  `Color.*`（`qmllint` 干净，45 个 QML 文件零告警）。
+- 不访问第一方插件的服务：正在播放的播放器由自己从 `Mpris.players` 里挑
+  （`Model.activeMprisPlayer`），不调用被 4.5+ 加固的 `firstPartyServiceFor()`。
+
 ## 开发
 
 ```bash

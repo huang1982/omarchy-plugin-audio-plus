@@ -221,6 +221,16 @@ TestCase {
     verify(!Model.streamRepresentsPlayer({ description: "Spotify" }, null, [], []))
   }
 
+  function test_activeMprisPlayer() {
+    var paused = { identity: "Firefox", isPlaying: false, canPlay: true }
+    var playing = { identity: "Spotify", isPlaying: true, canPlay: true }
+    compare(Model.activeMprisPlayer([paused, playing]), playing)
+    compare(Model.activeMprisPlayer([paused]), paused)
+    compare(Model.activeMprisPlayer([]), null)
+    compare(Model.activeMprisPlayer(null), null)
+    compare(Model.activeMprisPlayer([null, { identity: "x" }]), null)
+  }
+
   function test_cardGlyph() {
     compare(Model.cardGlyph({ "device.bus": "bluetooth" }), g(0xF00AF))
     compare(Model.cardGlyph({ "device.form_factor": "headset" }), g(0xF02CB))

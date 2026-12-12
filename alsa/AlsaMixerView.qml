@@ -3,6 +3,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import ".."
 import "AlsaMixerModel.js" as AlsaMixerModel
@@ -17,7 +18,7 @@ Column {
   required property bool active
   property QtObject bar: null
   property string fontFamily: Style.font.family
-  property color foreground: Color.popups.text
+  property color foreground: Commons.Color.popups.text
 
   property var cards: []
   // Survives tab switches and panel closes; the view outlives both.

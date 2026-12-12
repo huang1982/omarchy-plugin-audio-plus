@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "PortGroups.js" as PortGroups
 
 // One node box in the patchbay: draggable body, inputs on the left and
@@ -184,7 +185,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: groupRow.isOutput ? Text.AlignRight : Text.AlignLeft
             text: portRow.modelData.name
-            color: portRow.targeted ? Color.popups.text : Color.muted
+            color: portRow.targeted ? Commons.Color.popups.text : Commons.Color.muted
             font.pixelSize: Style.font.caption
             font.bold: portRow.targeted
             elide: Text.ElideRight
@@ -197,9 +198,9 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: Style.cornerRadius
-    color: Color.popups.background
+    color: Commons.Color.popups.background
     border.width: root.highlighted ? 2 : 1
-    border.color: root.highlighted ? Color.accent : Color.popups.border
+    border.color: root.highlighted ? Commons.Color.accent : Commons.Color.popups.border
   }
 
   // Beneath `content`, so port handles win for drag-to-connect.
@@ -275,7 +276,7 @@ Item {
           id: nameText
           width: parent.width
           text: model.description && model.description.length > 0 ? model.description : model.name
-          color: Color.popups.text
+          color: Commons.Color.popups.text
           font.pixelSize: Style.font.body
           font.bold: true
           elide: Text.ElideRight
@@ -285,7 +286,7 @@ Item {
           width: parent.width
           visible: text.length > 0 && !model.folded
           text: model.mediaClass
-          color: Color.muted
+          color: Commons.Color.muted
           font.pixelSize: Style.font.caption
           elide: Text.ElideRight
         }

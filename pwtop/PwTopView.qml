@@ -3,6 +3,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "PwTopModel.js" as PwTopModel
 import "CycleFramer.js" as CycleFramer
@@ -14,7 +15,7 @@ Item {
 
   required property bool active
   property string fontFamily: Style.font.family
-  property color foreground: Color.popups.text
+  property color foreground: Commons.Color.popups.text
   // Keeps the toolbar's buttons clear of whatever overlays its right end.
   property real toolbarRightInset: 0
 

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import ".."
 import "PwDumpModel.js" as PwDumpModel
 import "GeometryUtils.js" as GeometryUtils
@@ -739,11 +740,11 @@ Item {
     height: root.selectionY2 - root.selectionY1
     color: "transparent"
     border.width: 1
-    border.color: Color.accent
+    border.color: Commons.Color.accent
 
     Rectangle {
       anchors.fill: parent
-      color: Color.accent
+      color: Commons.Color.accent
       opacity: 0.15
     }
   }
@@ -760,15 +761,15 @@ Item {
     width: hintText.implicitWidth + Style.space(16)
     height: hintText.implicitHeight + Style.space(8)
     radius: Style.cornerRadius
-    color: Color.menu.background
+    color: Commons.Color.menu.background
     border.width: 1
-    border.color: root.connectUnlinks ? Color.urgent : Color.menu.border
+    border.color: root.connectUnlinks ? Commons.Color.urgent : Commons.Color.menu.border
 
     Text {
       id: hintText
       anchors.centerIn: parent
       text: root.connectHint
-      color: root.connectUnlinks ? Color.urgent : Color.popups.text
+      color: root.connectUnlinks ? Commons.Color.urgent : Commons.Color.popups.text
       font.family: root.fontFamily
       font.pixelSize: Style.font.caption
     }

@@ -7,6 +7,7 @@ import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "Model.js" as Model
 import "alsa"
 import "graph"
@@ -30,8 +31,9 @@ Panel {
   readonly property var source: Pipewire.defaultAudioSource
   readonly property var nodes: Pipewire.nodes ? Pipewire.nodes.values : []
   readonly property var mprisPlayers: Mpris.players ? Mpris.players.values : []
-  readonly property var mediaService: bar?.shell?.firstPartyServiceFor("omarchy.media")
-  readonly property var activeMediaPlayer: mediaService ? mediaService.activePlayer : null
+  // Omarchy 4.5+ 加固了第三方插件对第一方服务的访问（firstPartyServiceFor 被限制），
+  // 所以不再向 omarchy.media 取 activePlayer，自己从 MPRIS 列表里挑正在播放的那个。
+  readonly property var activeMediaPlayer: Model.activeMprisPlayer(mprisPlayers)
 
   readonly property var candidateSinks: Devices.candidateSinks(nodes)
   readonly property var candidateSources: Devices.candidateSources(nodes)
@@ -158,11 +160,11 @@ Panel {
   readonly property string toggleHint: anyAudible ? "静音" : "取消静音"
 
   readonly property color hoverFill: bar
-    ? Style.hoverFillFor(bar.foreground, Color.accent)
+    ? Style.hoverFillFor(bar.foreground, Commons.Color.accent)
     : "transparent"
   readonly property color mutedColor: bar ? Qt.darker(bar.foreground, 1.4) : "transparent"
   readonly property color selectedFill: bar
-    ? Style.selectedFillFor(bar.foreground, Color.accent)
+    ? Style.selectedFillFor(bar.foreground, Commons.Color.accent)
     : "transparent"
 
   // The rows the cursor walks. Configuration's are cards and the ALSA

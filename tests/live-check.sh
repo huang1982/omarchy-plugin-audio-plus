@@ -8,27 +8,23 @@
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
-link="$HOME/.config/omarchy/plugins/ziryt.audio"
+link="$HOME/.config/omarchy/plugins/huang.audioplus"
 original=$(readlink "$link")
-state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/ziryt.audio"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/huang.audioplus"
 baseline="$repo/tests/live-baseline.txt"
 qs=(qs -p /usr/share/omarchy/shell)
 
-# If a previous run was killed before it restored the link, $original would
-# be this worktree, and we'd "back up" and restore the worktree's own state
-# while reporting it as the user's original plugin. Fail loudly instead.
-if [ "$(readlink -f "$link")" = "$repo" ]; then
-  echo "error: $link already points at $repo." >&2
-  echo "A previous live-check run likely didn't finish. Restore the link to" >&2
-  echo "~/Projects/omarchy-plugin-audio before running this again." >&2
-  exit 1
-fi
+# In this fork the plugin directory *is* the checkout, so there is no separate
+# worktree to swap in: restart, walk the views, and put the state files back.
+# When the link points somewhere else, keep swapping it the upstream way.
+in_place=0
+if [ "$(readlink -f "$link")" = "$repo" ]; then in_place=1; fi
 
 backup=$(mktemp -d)
 cp -a "$state/." "$backup/" 2>/dev/null || true
 
 restore() {
-  ln -sfn "$original" "$link"
+  [ "$in_place" = 1 ] || ln -sfn "$original" "$link"
   # Remove anything this run created that wasn't in the backup, then
   # restore the backed-up files, before restarting the shell on the
   # restored link and state.
@@ -43,7 +39,7 @@ restore() {
 }
 trap restore EXIT
 
-ln -sfn "$repo" "$link"
+[ "$in_place" = 1 ] || ln -sfn "$repo" "$link"
 omarchy-restart-shell >/dev/null 2>&1
 sleep 4
 
@@ -65,7 +61,7 @@ wtype r; sleep 1
 sleep 0.5
 
 log=$("${qs[@]}" log 2>&1 | sed 's/\x1b\[[0-9;]*m//g' \
-  | grep -E 'plugins/ziryt\.audio|omarchy-plugin-audio' || true)
+  | grep -E 'plugins/huang\.audioplus|omarchy-plugin-audio' || true)
 touch "$baseline"
 new=$(printf '%s\n' "$log" | grep -vxFf "$baseline" | grep -v '^$' || true)
 

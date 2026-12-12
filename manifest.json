@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "ziryt.audio-4.0",
-  "name": "Audio 4.0 Wireless Surround",
+  "id": "huang.audioplus",
+  "name": "Audio Plus",
   "version": "4.0.0",
-  "author": "Ziryt",
-  "description": "PipeWire audio panel with a 4.0 wireless surround tab: FL/FR to a main sink, RL/RR to a Bluetooth sink",
+  "author": "Ziryt (upstream); 汉化、4.0 环绕与修复: huang",
+  "description": "Omarchy 音频面板汉化增强版：复刻 Ziryt 的 Extended Audio，加入 4.0 无线后环绕（FL/FR 主输出 + RL/RR 蓝牙），全中文界面",
   "kinds": [
     "bar-widget"
   ],
@@ -12,8 +12,8 @@
     "barWidget": "Panel.qml"
   },
   "barWidget": {
-    "displayName": "Audio 4.0 Wireless Surround",
-    "description": "PipeWire audio panel with a 4.0 wireless surround tab: FL/FR to a main sink, RL/RR to a Bluetooth sink",
+    "displayName": "Audio Plus",
+    "description": "Omarchy 音频面板汉化增强版：复刻 Ziryt 的 Extended Audio，加入 4.0 无线后环绕（FL/FR 主输出 + RL/RR 蓝牙），全中文界面",
     "category": "Audio",
     "allowMultiple": false,
     "defaults": {
@@ -39,6 +39,7 @@
     "defaultSection": "right"
   },
   "omarchy": {
-    "clonedFrom": "omarchy.audio"
+    "clonedFrom": "omarchy.audio",
+    "upstream": "https://github.com/Ziryt/omarchy-plugin-audio"
   }
 }

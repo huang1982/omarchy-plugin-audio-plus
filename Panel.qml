@@ -23,8 +23,8 @@ import "panel/Commands.js" as Commands
 
 Panel {
   id: root
-  moduleName: "omarchy.audio-4.0"
-  ipcTarget: "omarchy.audio-4.0"
+  moduleName: "omarchy.audioplus"
+  ipcTarget: "omarchy.audioplus"
 
   readonly property var sink: Pipewire.defaultAudioSink
   readonly property var source: Pipewire.defaultAudioSource
@@ -613,7 +613,7 @@ Panel {
   // Omarchy plugins. Files load once stateDirProcess has made the directory
   // and moved over any files from the old location.
   readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
-    + "/omarchy/ziryt.audio-4.0"
+    + "/omarchy/huang.audioplus"
   readonly property string legacyStateDir: Quickshell.env("HOME") + "/.config/quickshell/cable-graph"
   property bool stateReady: false
 

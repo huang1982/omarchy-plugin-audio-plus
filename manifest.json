@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "huang.audioplus",
-  "name": "Audio Plus",
+  "name": "Audio Plus 4.0 无线环绕",
   "version": "4.0.0",
   "author": "Ziryt (upstream); 汉化、4.0 环绕与修复: huang",
+  "license": "MIT",
   "description": "Omarchy 音频面板汉化增强版：复刻 Ziryt 的 Extended Audio，加入 4.0 无线后环绕（FL/FR 主输出 + RL/RR 蓝牙），全中文界面",
   "kinds": [
     "bar-widget"
@@ -12,7 +13,7 @@
     "barWidget": "Panel.qml"
   },
   "barWidget": {
-    "displayName": "Audio Plus",
+    "displayName": "Audio Plus 4.0 无线环绕",
     "description": "Omarchy 音频面板汉化增强版：复刻 Ziryt 的 Extended Audio，加入 4.0 无线后环绕（FL/FR 主输出 + RL/RR 蓝牙），全中文界面",
     "category": "Audio",
     "allowMultiple": false,
@@ -37,9 +38,5 @@
       }
     ],
     "defaultSection": "right"
-  },
-  "omarchy": {
-    "clonedFrom": "omarchy.audio",
-    "upstream": "https://github.com/Ziryt/omarchy-plugin-audio"
   }
 }

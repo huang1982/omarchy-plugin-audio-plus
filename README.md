@@ -18,6 +18,7 @@ Omarchy 音频面板的**中文汉化增强版**：在 [Ziryt](https://github.co
 | 本分支 | 汉化、4.0 无线环绕、崩溃与缺陷修复，by huang |
 | 上游原始 README | 存档于 [`docs/UPSTREAM-README.md`](docs/UPSTREAM-README.md) |
 | 插件 id | `huang.audioplus`（与上游 `ziryt.audio` 不同名，可共存） |
+| 市场显示名 | Audio Plus 4.0 无线环绕（市场里另有 `rtome85.audio-plus`、`pablohc.audio-plus` 两个同名插件，本插件靠 4.0 环绕与汉化区分） |
 
 本仓库是对上游的**复刻 + 增强**，不是重写：面板的八视图结构、状态文件格式、
 Patchbay 拖拽接线等全部来自上游；我们只做下表所列改动。

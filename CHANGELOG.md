@@ -4,6 +4,30 @@
 [Ziryt/omarchy-plugin-audio](https://github.com/Ziryt/omarchy-plugin-audio) 记录如下。
 上游自身的变更史见 `docs/UPSTREAM-README.md`。
 
+## 4.0.2 — 2026-12-12
+
+维护者 review（[issue #18056](https://github.com/omacom/omarchy-plugin-marketplace/issues/18056)）指出的三点全部落实。
+
+### 修复
+
+- **不再覆盖不是自己写的 drop-in**：`90-omarchy-surround-4.0.conf` 首行写入
+  `# managed-by: huang.audioplus`。启用/关闭前先比对 marker，文件不是本插件生成的就拒绝
+  执行（退出码 3），一个字节都不改，面板提示"未改动 / 未删除"。
+- **备份只做一次**：重复启用不会再用当前内容覆盖 `$conf.bak`。关闭时若备份不含 marker
+  （旧版本留下的用户原配置），把它还原回 `$conf` 而不是删掉。
+- **失败可恢复**：PipeWire 重启失败时，启用会回滚（有备份则恢复、无备份则删除刚写的文件），
+  关闭会把配置和备份放回原处，退出码 4，面板提示"已回滚 / 已恢复"，不再留下半应用的配置。
+- **状态在成功后落盘**：`surroundEnabled` 不再于操作开始前写入 `surround.json`。只有进程
+  退出码为 0 才保存启用状态；失败时写回回滚后的真实状态。
+
+### 测试
+
+- 新增 `test_surroundRemoveArgs`，并在 apply 侧断言 marker、拒绝逻辑、单次备份、回滚分支
+  （199 passed）。
+- 另用桩 `systemctl` 实跑 8 个场景：外来文件被拒（内容/备份都不动）、全新启用、重复启用
+  不覆盖备份、重启失败回滚（有/无旧配置两种）、关闭时拒删外来文件、关闭时删除自己的文件、
+  关闭时把用户原备份还原回去 —— 全部通过。
+
 ## 4.0.1 — 2026-12-12
 
 响应 Omarchy 市场校验的两条 informational 提示，并为安全基线补文档。

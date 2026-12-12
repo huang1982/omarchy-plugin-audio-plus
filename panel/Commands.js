@@ -3,6 +3,10 @@
 // argv for the commands the panel runs, or null when the input can't make
 // a valid one (the caller then runs nothing).
 
+// First line of the surround drop-in. apply/remove grep for it so a config
+// the user (or another tool) put at the same path is never touched.
+var SURROUND_MARKER = "# managed-by: huang.audioplus"
+
 var DEFAULT_SETTERS = {
   output: "omarchy-audio-output-set-default",
   input: "omarchy-audio-input-set-default"
@@ -190,7 +194,7 @@ function surroundConfigText(centerMode, bassMode) {
   }
 
   lines.push("]")
-  return lines.join("\n")
+  return SURROUND_MARKER + "\n" + lines.join("\n")
 }
 
 function surroundApplyArgs(mainSink, btSink, delayMs, centerMode, centerSink, bassMode, bassSink) {
@@ -212,14 +216,29 @@ function surroundApplyArgs(mainSink, btSink, delayMs, centerMode, centerSink, ba
   var script = [
     "set -eu",
     "conf=\"$HOME/.config/pipewire/pipewire.conf.d/90-omarchy-surround-4.0.conf\"",
+    "marker=\"# managed-by: huang.audioplus\"",
     "mkdir -p \"$(dirname \"$conf\")\"",
-    "if [ -f \"$conf\" ]; then cp -f \"$conf\" \"$conf.bak\"; fi",
+    // Refuse to replace a drop-in this plugin did not write: it belongs to the
+    // user or another tool, and overwriting it would silently lose it.
+    "if [ -f \"$conf\" ] && ! grep -qF \"$marker\" \"$conf\"; then",
+    "  echo \"refuse: $conf 已存在且不是本插件生成的，未做任何改动\" >&2",
+    "  exit 3",
+    "fi",
+    // The first backup is kept for good; re-applying must not overwrite it.
+    "if [ -f \"$conf\" ] && [ ! -e \"$conf.bak\" ]; then cp -f \"$conf\" \"$conf.bak\"; fi",
     "tmp=\"$(mktemp)\"",
+    "trap 'rm -f \"$tmp\"' EXIT",
     "cat > \"$tmp\" <<EOF",
     surroundConfigText(center, bass),
     "EOF",
     "mv -f \"$tmp\" \"$conf\"",
-    "systemctl --user restart pipewire pipewire-pulse wireplumber",
+    // A failed restart rolls the drop-in back instead of leaving it applied.
+    "if ! systemctl --user restart pipewire pipewire-pulse wireplumber; then",
+    "  if [ -e \"$conf.bak\" ]; then cp -f \"$conf.bak\" \"$conf\"; else rm -f \"$conf\"; fi",
+    "  systemctl --user restart pipewire pipewire-pulse wireplumber >/dev/null 2>&1 || true",
+    "  echo \"restart failed, rolled back to the previous drop-in\" >&2",
+    "  exit 4",
+    "fi",
     "sleep 2"
   ].join("\n")
   return ["sh", "-c", script, "surround-apply", mainSink, btSink, delay.toFixed(3), subSink, centerSinkName]
@@ -229,8 +248,28 @@ function surroundRemoveArgs() {
   var script = [
     "set -eu",
     "conf=\"$HOME/.config/pipewire/pipewire.conf.d/90-omarchy-surround-4.0.conf\"",
-    "rm -f \"$conf\" \"$conf.bak\"",
-    "systemctl --user restart pipewire pipewire-pulse wireplumber",
+    "marker=\"# managed-by: huang.audioplus\"",
+    "tmpd=\"$(mktemp -d)\"",
+    "trap 'rm -rf \"$tmpd\"' EXIT",
+    // Only remove what this plugin created; a foreign drop-in stays untouched.
+    "if [ -f \"$conf\" ]; then",
+    "  if ! grep -qF \"$marker\" \"$conf\"; then",
+    "    echo \"refuse: $conf 不是本插件生成的，未删除\" >&2",
+    "    exit 3",
+    "  fi",
+    "  mv -f \"$conf\" \"$tmpd/ours\"",
+    "fi",
+    "if [ -e \"$conf.bak\" ]; then mv -f \"$conf.bak\" \"$tmpd/bak\"; fi",
+    // A backup that isn't ours is the user's original config: put it back.
+    "if [ -e \"$tmpd/bak\" ] && ! grep -qF \"$marker\" \"$tmpd/bak\"; then mv -f \"$tmpd/bak\" \"$conf\"; fi",
+    "if ! systemctl --user restart pipewire pipewire-pulse wireplumber; then",
+    "  rm -f \"$conf\"",
+    "  if [ -e \"$tmpd/ours\" ]; then mv -f \"$tmpd/ours\" \"$conf\"; fi",
+    "  if [ -e \"$tmpd/bak\" ]; then mv -f \"$tmpd/bak\" \"$conf.bak\"; fi",
+    "  systemctl --user restart pipewire pipewire-pulse wireplumber >/dev/null 2>&1 || true",
+    "  echo \"restart failed, drop-in restored\" >&2",
+    "  exit 4",
+    "fi",
     "sleep 2"
   ].join("\n")
   return ["sh", "-c", script, "surround-remove"]

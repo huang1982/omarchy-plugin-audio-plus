@@ -394,6 +394,9 @@ Panel {
   property string surroundCenterMode: "main" // "main" = fold center into front, "separate" = own device
   property string surroundCenterSinkName: ""
   property bool surroundBusy: false
+  // What "enabled" was before the last apply/disable, so a failed operation
+  // keeps whatever state the rollback actually left on disk.
+  property bool surroundEnabledBeforeChange: false
   property string surroundStatusText: ""
 
   // A card profile change (switching a card to pro-audio and back) makes
@@ -760,7 +763,9 @@ Panel {
     surroundCenterSinkName = centerSink || ""
     surroundBassMode = bassMode === "separate" ? "separate" : "main"
     surroundBassSinkName = bassSink || ""
-    surroundEnabled = true
+    // Preferences are saved now; "enabled" is only written once the drop-in is
+    // in place and PipeWire is back (see surroundApplyProc.onExited).
+    surroundEnabledBeforeChange = surroundEnabled
     surroundConfigFile.save()
 
     var argv = Commands.surroundApplyArgs(mainSink, btSink, surroundDelayMs,
@@ -781,7 +786,8 @@ Panel {
   function disableSurround() {
     surroundBusy = true
     surroundStatusText = "正在关闭 4.0 无线拆分..."
-    surroundEnabled = false
+    // Same as apply: the flag flips only if the removal really succeeded.
+    surroundEnabledBeforeChange = surroundEnabled
     surroundConfigFile.save()
 
     var argv = Commands.surroundRemoveArgs()
@@ -806,9 +812,20 @@ Panel {
     id: surroundApplyProc
     onExited: function(code) {
       root.surroundBusy = false
-      root.surroundStatusText = code === 0
-        ? "已启用。请在播放器中选择 Surround 4.0 (Virtual)"
-        : "启用失败，请检查 PipeWire 配置"
+      if (code === 0) {
+        root.surroundEnabled = true
+        root.surroundConfigFile.save()
+        root.surroundStatusText = "已启用。请在播放器中选择 Surround 4.0 (Virtual)"
+      } else {
+        // The script rolled the drop-in back, so the old state still holds.
+        root.surroundEnabled = root.surroundEnabledBeforeChange
+        root.surroundConfigFile.save()
+        root.surroundStatusText = code === 3
+          ? "未改动：已有同名配置文件且不是本插件生成的"
+          : code === 4
+            ? "启用失败，已回滚到原来的配置"
+            : "启用失败，请检查 PipeWire 配置"
+      }
       root.refreshDisplayAudioModels()
       root.refreshSurroundState()
     }
@@ -818,7 +835,19 @@ Panel {
     id: surroundRemoveProc
     onExited: function(code) {
       root.surroundBusy = false
-      root.surroundStatusText = code === 0 ? "已关闭 4.0 无线拆分" : "关闭失败"
+      if (code === 0) {
+        root.surroundEnabled = false
+        root.surroundConfigFile.save()
+        root.surroundStatusText = "已关闭 4.0 无线拆分"
+      } else {
+        root.surroundEnabled = root.surroundEnabledBeforeChange
+        root.surroundConfigFile.save()
+        root.surroundStatusText = code === 3
+          ? "未删除：该配置文件不是本插件生成的"
+          : code === 4
+            ? "关闭失败，配置已恢复"
+            : "关闭失败"
+      }
       root.refreshDisplayAudioModels()
       root.refreshSurroundState()
     }

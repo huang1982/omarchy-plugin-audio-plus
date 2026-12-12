@@ -126,6 +126,16 @@ TestCase {
     compare(argv[7], "alsa_output.pci-0000_00_1f.3.hdmi-stereo")
     compare(argv[8], "alsa_output.pci-0000_00_1f.3.hdmi-stereo")
 
+    // The drop-in carries our marker, a config we did not write is refused
+    // instead of silently replaced, the first backup survives re-applying,
+    // and a failed restart rolls back instead of leaving it applied.
+    verify(argv[2].indexOf("managed-by: huang.audioplus") !== -1)
+    verify(argv[2].indexOf("grep -qF") !== -1)
+    verify(argv[2].indexOf("exit 3") !== -1)
+    verify(argv[2].indexOf('[ ! -e "$conf.bak" ]') !== -1)
+    verify(argv[2].indexOf("exit 4") !== -1)
+    compare(Commands.surroundConfigText("main", "main").indexOf("# managed-by: huang.audioplus"), 0)
+
     var split = Commands.surroundApplyArgs("a", "b", 0, "separate", "c", "separate", "d")
     compare(split[7], "d")
     compare(split[8], "c")
@@ -143,13 +153,17 @@ TestCase {
     compare(Commands.surroundApplyArgs("a", "b", 99999, "main", "", "main", "")[6], "5.000")
     compare(Commands.surroundApplyArgs("a", "b", "nan", "main", "", "main", "")[6], "0.000")
   }
-
   function test_surroundRemoveArgs() {
     var argv = Commands.surroundRemoveArgs()
     compare(argv[0], "sh")
     compare(argv[1], "-c")
-    // Both the config and its backup must go, or the next apply restores it.
-    verify(argv[2].indexOf("rm -f \"$conf\" \"$conf.bak\"") !== -1)
+    // Only our own drop-in is removed; a foreign one is refused untouched.
+    verify(argv[2].indexOf("grep -qF") !== -1)
+    verify(argv[2].indexOf("exit 3") !== -1)
+    // A backup that isn't ours is the user's original config: restore it.
+    verify(argv[2].indexOf('mv -f "$tmpd/bak" "$conf"') !== -1)
+    // A failed restart puts everything back instead of losing the config.
+    verify(argv[2].indexOf("exit 4") !== -1)
     compare(argv[3], "surround-remove")
   }
 }

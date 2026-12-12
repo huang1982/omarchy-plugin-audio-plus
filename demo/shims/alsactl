@@ -1,0 +1,3 @@
+#!/bin/sh
+# "alsactl monitor" never reports anything for canned cards.
+exec sleep infinity

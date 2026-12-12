@@ -1,0 +1,21 @@
+Simple mixer control 'Studio Interface Output',0
+  Capabilities: pvolume pswitch
+  Playback channels: Front Left - Front Right
+  Limits: Playback 0 - 127
+  Mono:
+  Front Left: Playback 108 [85%] [-4.50dB] [on]
+  Front Right: Playback 108 [85%] [-4.50dB] [on]
+Simple mixer control 'Studio Interface Input',0
+  Capabilities: cvolume cswitch
+  Capture channels: Front Left - Front Right
+  Limits: Capture 0 - 127
+  Front Left: Capture 95 [75%] [18.00dB] [on]
+  Front Right: Capture 95 [75%] [18.00dB] [on]
+Simple mixer control 'Direct Monitor',0
+  Capabilities: pswitch pswitch-joined
+  Playback channels: Mono
+  Mono: Playback [off]
+Simple mixer control 'Phantom Power',0
+  Capabilities: pswitch pswitch-joined
+  Playback channels: Mono
+  Mono: Playback [on]

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Reads come from canned scontents; writes are dropped.
+data="$(dirname "$0")/../data"
+card=0
+for arg; do
+  [ "$prev" = "-c" ] && card=$arg
+  [ "$arg" = "scontents" ] && exec cat "$data/amixer-$card.txt"
+  prev=$arg
+done
+exit 0

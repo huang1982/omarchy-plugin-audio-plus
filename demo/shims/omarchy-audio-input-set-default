@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/pactl set-default-source "$2"

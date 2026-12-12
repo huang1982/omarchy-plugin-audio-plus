@@ -1,0 +1,2 @@
+#!/bin/sh
+/usr/bin/pactl list short sinks | awk '{ print $2 "\t1" }'

@@ -1,0 +1,59 @@
+{
+  "view": {
+    "zoom": 0.6,
+    "x": 16,
+    "y": 12
+  },
+  "nodes": {
+    "alsa_input.usb-Studio_Interface-00.analog-stereo": {
+      "x": 40,
+      "y": 40
+    },
+    "alsa_input.pci-0000_00_1f.3.analog-stereo": {
+      "x": 40,
+      "y": 190
+    },
+    "obs": {
+      "x": 640,
+      "y": 30
+    },
+    "Dummy-Driver": {
+      "x": 1250,
+      "y": 20,
+      "folded": true
+    },
+    "Freewheel-Driver": {
+      "x": 1250,
+      "y": 110,
+      "folded": true
+    },
+    "spotify": {
+      "x": 40,
+      "y": 360
+    },
+    "firefox": {
+      "x": 40,
+      "y": 480
+    },
+    "alsa_output.usb-Studio_Interface-00.analog-stereo": {
+      "x": 1250,
+      "y": 330
+    },
+    "alsa_output.pci-0000_00_1f.3.analog-stereo": {
+      "x": 1250,
+      "y": 450
+    },
+    "alsa_output.pci-0000_01_00.1.hdmi-stereo": {
+      "x": 1250,
+      "y": 570
+    },
+    "bluez_output.00_11_22_33_44_55.1": {
+      "x": 1250,
+      "y": 690
+    },
+    "Discord": {
+      "x": 640,
+      "y": 180
+    }
+  }
+}

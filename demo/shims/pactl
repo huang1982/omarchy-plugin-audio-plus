@@ -1,0 +1,6 @@
+#!/bin/sh
+# Cards are canned (the sandbox has no hardware); everything else goes to the
+# sandbox's pipewire-pulse through PULSE_SERVER.
+[ "$*" = "-f json list cards" ] && exec cat "$(dirname "$0")/../data/cards.json"
+case "$*" in *set-card-profile*) exit 0 ;; esac
+exec /usr/bin/pactl "$@"

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "ziryt.audio-4.0",
+  "name": "Audio 4.0 Wireless Surround",
+  "version": "4.0.0",
+  "author": "Ziryt",
+  "description": "PipeWire audio panel with a 4.0 wireless surround tab: FL/FR to a main sink, RL/RR to a Bluetooth sink",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Audio 4.0 Wireless Surround",
+    "description": "PipeWire audio panel with a 4.0 wireless surround tab: FL/FR to a main sink, RL/RR to a Bluetooth sink",
+    "category": "Audio",
+    "allowMultiple": false,
+    "defaults": {
+      "outputSetDefaultScript": "",
+      "inputSetDefaultScript": ""
+    },
+    "schema": [
+      {
+        "key": "outputSetDefaultScript",
+        "type": "text",
+        "label": "Default output setter script",
+        "description": "Command run (with <node-id> <sink-name> args) when picking a default output. Leave empty to use omarchy-audio-output-set-default.",
+        "defaultValue": ""
+      },
+      {
+        "key": "inputSetDefaultScript",
+        "type": "text",
+        "label": "Default input setter script",
+        "description": "Command run (with <node-id> <source-name> args) when picking a default input. Leave empty to use omarchy-audio-input-set-default.",
+        "defaultValue": ""
+      }
+    ],
+    "defaultSection": "right"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.audio"
+  }
+}

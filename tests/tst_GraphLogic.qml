@@ -68,12 +68,12 @@ TestCase {
   }
 
   function test_portMenuModel() {
-    compare(GraphLogic.portMenuModel([]), [{ label: "No connections", enabled: false }])
+    compare(GraphLogic.portMenuModel([]), [{ label: "无连接", enabled: false }])
     var conn = { linkSerial: 1, outId: 31, inId: 41, label: "x" }
     compare(GraphLogic.portMenuModel([conn]), [
-      { label: "Disconnect from x", disconnect: conn },
+      { label: "断开与 x", disconnect: conn },
       { separator: true },
-      { label: "Disconnect all", disconnectAll: true }
+      { label: "断开全部", disconnectAll: true }
     ])
   }
 
@@ -141,9 +141,9 @@ TestCase {
   }
 
   function test_nodeMenuModel() {
-    compare(GraphLogic.nodeMenuModel({ splitOriginSerial: 5 }, []), [{ label: "Combine", combine: true }])
-    compare(GraphLogic.nodeMenuModel(fx, fxPorts), [{ label: "Split", enabled: true, split: true }])
-    compare(GraphLogic.nodeMenuModel(fx, [fxPorts[0]]), [{ label: "Split", enabled: false, split: true }])
+    compare(GraphLogic.nodeMenuModel({ splitOriginSerial: 5 }, []), [{ label: "合并", combine: true }])
+    compare(GraphLogic.nodeMenuModel(fx, fxPorts), [{ label: "拆分", enabled: true, split: true }])
+    compare(GraphLogic.nodeMenuModel(fx, [fxPorts[0]]), [{ label: "拆分", enabled: false, split: true }])
   }
 
   // ---- connecting ----
@@ -181,8 +181,8 @@ TestCase {
 
   function test_describeLinkPlan() {
     var outs = stereo("output", 1), ins = stereo("input", 3)
-    compare(GraphLogic.describeLinkPlan({ pairs: [[outs[0], ins[0]], [outs[1], ins[1]]], unlink: false }), "Connect FL → FL, FR → FR")
-    compare(GraphLogic.describeLinkPlan({ pairs: [[{ name: "mono", channel: "" }, ins[0]]], unlink: true }), "Disconnect mono → FL")
+    compare(GraphLogic.describeLinkPlan({ pairs: [[outs[0], ins[0]], [outs[1], ins[1]]], unlink: false }), "连接 FL → FL, FR → FR")
+    compare(GraphLogic.describeLinkPlan({ pairs: [[{ name: "mono", channel: "" }, ins[0]]], unlink: true }), "断开 mono → FL")
   }
 
   function test_linkCommands() {

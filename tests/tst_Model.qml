@@ -71,9 +71,9 @@ TestCase {
     compare(Model.cycleStreamShowMode("virtual", 1), "apps")
     compare(Model.cycleStreamShowMode("apps", -1), "virtual")
     compare(Model.cycleStreamShowMode("bogus", 1), "all")
-    compare(Model.streamShowModeLabel("all"), "All")
-    compare(Model.streamShowModeLabel("virtual"), "Virtual")
-    compare(Model.streamShowModeLabel("x"), "Apps")
+    compare(Model.streamShowModeLabel("all"), "全部")
+    compare(Model.streamShowModeLabel("virtual"), "虚拟")
+    compare(Model.streamShowModeLabel("x"), "应用")
   }
 
   function test_streamFilterConfig() {
@@ -119,12 +119,12 @@ TestCase {
   function test_friendlyDeviceLabel() {
     compare(Model.friendlyDeviceLabel("sof-soundwire Speaker Output"), "Speaker")
     compare(Model.friendlyDeviceLabel("Built-in Audio Analog Stereo"), "Analog Stereo")
-    compare(Model.friendlyDeviceLabel("Digital Microphones Input"), "Digital Microphone")
+    compare(Model.friendlyDeviceLabel("Digital Microphones Input"), "Digital 麦克风")
     compare(Model.friendlyDeviceLabel(undefined), "")
   }
 
   function test_nodeLabel() {
-    compare(Model.nodeLabel(null), "Unknown")
+    compare(Model.nodeLabel(null), "未知")
     compare(Model.nodeLabel({ nickname: "USB Output" }), "USB")
     compare(Model.nodeLabel({ description: "Built-in Audio Analog Stereo", name: "x" }), "Analog Stereo")
     compare(Model.nodeLabel({ name: "alsa_output.x" }), "alsa_output.x")
@@ -206,8 +206,8 @@ TestCase {
 
   function test_streamLabel() {
     var spotify = [{ identity: "Spotify", isPlaying: true }]
-    compare(Model.streamLabel(null, [], []), "Stream")
-    compare(Model.streamLabel(bound({ "module-stream-restore.id": "sink-input-by-media-role:event" }), [], []), "System Sounds")
+    compare(Model.streamLabel(null, [], []), "音频流")
+    compare(Model.streamLabel(bound({ "module-stream-restore.id": "sink-input-by-media-role:event" }), [], []), "系统声音")
     compare(Model.streamLabel({ description: "spotify" }, [], []), "Spotify")
     compare(Model.streamLabel({ description: "audio-src" }, spotify, []), "Spotify")
     compare(Model.streamLabel({}, [], []), "Stream")

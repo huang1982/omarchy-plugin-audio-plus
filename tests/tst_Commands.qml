@@ -45,7 +45,7 @@ TestCase {
   }
   function test_validSurroundSinkName() {
     verify(Commands.validSurroundSinkName("alsa_output.pci-0000_00_1f.3.hdmi-stereo"))
-    verify(Commands.validSurroundSinkName("bluez_output.60_AB_D2_35_9A_47.1"))
+    verify(Commands.validSurroundSinkName("bluez_output.11_22_33_44_55_66.1"))
     verify(Commands.validSurroundSinkName("a@b.c-d_e"))
     // These names end up in a generated pipewire config, so nothing beyond
     // the characters PipeWire itself puts in a node name may pass.
@@ -112,7 +112,7 @@ TestCase {
 
   function test_surroundApplyArgs() {
     var argv = Commands.surroundApplyArgs(
-      "alsa_output.pci-0000_00_1f.3.hdmi-stereo", "bluez_output.60_AB.1",
+      "alsa_output.pci-0000_00_1f.3.hdmi-stereo", "bluez_output.11_22_33_44_55_66.1",
       150, "main", "", "main", "")
     compare(argv[0], "sh")
     compare(argv[1], "-c")
@@ -120,7 +120,7 @@ TestCase {
     verify(argv[2].indexOf("systemctl --user restart pipewire") !== -1)
     compare(argv[3], "surround-apply")
     compare(argv[4], "alsa_output.pci-0000_00_1f.3.hdmi-stereo")
-    compare(argv[5], "bluez_output.60_AB.1")
+    compare(argv[5], "bluez_output.11_22_33_44_55_66.1")
     compare(argv[6], "0.150")
     // Center and LFE default to the main sink when not split out.
     compare(argv[7], "alsa_output.pci-0000_00_1f.3.hdmi-stereo")
@@ -131,7 +131,7 @@ TestCase {
     compare(split[8], "c")
 
     // Invalid names are refused outright: this script writes a pipewire config.
-    compare(Commands.surroundApplyArgs("", "bluez_output.60_AB.1", 0, "main", "", "main", ""), null)
+    compare(Commands.surroundApplyArgs("", "bluez_output.11_22_33_44_55_66.1", 0, "main", "", "main", ""), null)
     compare(Commands.surroundApplyArgs("bad name", "b", 0, "main", "", "main", ""), null)
     compare(Commands.surroundApplyArgs("a", "bad\"name", 0, "main", "", "main", ""), null)
     // A separate center or subwoofer needs its own sink, or nothing is written.

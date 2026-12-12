@@ -249,7 +249,7 @@ TestCase {
     compare(Model.parseCards("nope"), [])
   }
   function test_isBluetoothSink() {
-    verify(Model.isBluetoothSink({ name: "bluez_output.60_AB_D2_35_9A_47.1" }))
+    verify(Model.isBluetoothSink({ name: "bluez_output.11_22_33_44_55_66.1" }))
     verify(Model.isBluetoothSink({ name: "x", ready: true, properties: { "device.bus": "bluetooth" } }))
     verify(!Model.isBluetoothSink({ name: "alsa_output.pci-0000_00_1f.3.hdmi-stereo" }))
     verify(!Model.isBluetoothSink(null))
@@ -270,7 +270,7 @@ TestCase {
   }
 
   function test_surroundSinkChoices() {
-    var bt = { name: "bluez_output.60_AB.1", audio: {} }
+    var bt = { name: "bluez_output.11_22_33_44_55_66.1", audio: {} }
     var hdmi = { name: "alsa_output.pci-0000_00_1f.3.hdmi-stereo", audio: {} }
     var usb = { name: "alsa_output.usb-X-00.analog-stereo", audio: {} }
     var virt = { name: "virtual_4.0_sink", audio: {} }

@@ -248,4 +248,43 @@ TestCase {
     }])
     compare(Model.parseCards("nope"), [])
   }
+  function test_isBluetoothSink() {
+    verify(Model.isBluetoothSink({ name: "bluez_output.60_AB_D2_35_9A_47.1" }))
+    verify(Model.isBluetoothSink({ name: "x", ready: true, properties: { "device.bus": "bluetooth" } }))
+    verify(!Model.isBluetoothSink({ name: "alsa_output.pci-0000_00_1f.3.hdmi-stereo" }))
+    verify(!Model.isBluetoothSink(null))
+  }
+
+  function test_isUsbSink() {
+    verify(Model.isUsbSink({ name: "alsa_output.usb-Foo-00.analog-stereo" }))
+    verify(Model.isUsbSink({ name: "x", ready: true, properties: { "device.bus": "usb" } }))
+    verify(!Model.isUsbSink({ name: "alsa_output.pci-0000_00_1f.3.hdmi-stereo" }))
+    verify(!Model.isUsbSink(null))
+  }
+
+  function test_isVirtualSurroundSink() {
+    verify(Model.isVirtualSurroundSink({ name: "virtual_4.0_sink" }))
+    // The loopback's playback half is not the sink the surround config targets.
+    verify(!Model.isVirtualSurroundSink({ name: "virtual_4.0_sink.output" }))
+    verify(!Model.isVirtualSurroundSink(null))
+  }
+
+  function test_surroundSinkChoices() {
+    var bt = { name: "bluez_output.60_AB.1", audio: {} }
+    var hdmi = { name: "alsa_output.pci-0000_00_1f.3.hdmi-stereo", audio: {} }
+    var usb = { name: "alsa_output.usb-X-00.analog-stereo", audio: {} }
+    var virt = { name: "virtual_4.0_sink", audio: {} }
+    var mic = { name: "alsa_input.pci-0000_00_1f.3.analog-stereo", audio: {} }
+    var noAudio = { name: "alsa_output.pci-0000_00_1f.3.pro-audio" }
+    var nodes = [null, bt, hdmi, usb, virt, mic, noAudio]
+
+    // Front output: wired, not the virtual sink, not Bluetooth.
+    compare(Model.surroundMainSinkChoices(nodes), [hdmi, usb])
+    compare(Model.surroundBluetoothSinkChoices(nodes), [bt])
+    // Extra outputs (center/LFE) may use anything but the main sink.
+    compare(Model.surroundExtraSinkChoices(nodes, hdmi.name), [usb])
+    compare(Model.surroundExtraSinkChoices(nodes, ""), [hdmi, usb])
+    compare(Model.surroundMainSinkChoices(null), [])
+    compare(Model.surroundBluetoothSinkChoices(undefined), [])
+  }
 }

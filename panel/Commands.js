@@ -202,9 +202,12 @@ function surroundApplyArgs(mainSink, btSink, delayMs, centerMode, centerSink, ba
   if (center === "separate" && !validSurroundSinkName(centerSink)) return null
   if (bass === "separate" && !validSurroundSinkName(bassSink)) return null
 
-  var delay = Number(delayMs)
+  // The slider, surround.json and the panel all carry milliseconds; the
+  // loopback module's target.delay.sec is seconds. Without this conversion
+  // the 150 ms the user picked was written as a 150 second delay.
+  var delay = Number(delayMs) / 1000
   if (!isFinite(delay) || delay < 0) delay = 0
-  if (delay > 5000) delay = 5000
+  if (delay > 5) delay = 5
 
   var script = [
     "set -eu",

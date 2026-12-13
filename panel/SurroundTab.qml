@@ -37,6 +37,20 @@ Column {
     fontFamily: surroundTab.panel.bar.fontFamily
   }
 
+  // The edits on this page are a selection; the drop-in only changes when it
+  // is applied. Say so instead of letting a moved slider look live.
+  Text {
+    width: parent.width
+    visible: surroundTab.panel.surroundEnabled && surroundTab.panel.surroundPending
+    textFormat: Text.PlainText
+    text: "改动尚未生效（当前生效延迟 " + surroundTab.panel.surroundAppliedDelayText
+      + "）：按「重新应用 4.0」，会静音约 2 秒"
+    color: surroundTab.panel.mutedColor
+    font.family: surroundTab.panel.bar.fontFamily
+    font.pixelSize: Style.font.caption
+    wrapMode: Text.WordWrap
+  }
+
   Text {
     width: parent.width
     textFormat: Text.PlainText
@@ -246,6 +260,7 @@ Column {
       id: delayLabel
       textFormat: Text.PlainText
       text: Math.round(delaySlider.value) + " 毫秒"
+        + (surroundTab.panel.surroundPending ? " · 未生效" : "")
       color: surroundTab.panel.bar.foreground
       font.family: surroundTab.panel.bar.fontFamily
       font.pixelSize: Style.font.caption
@@ -259,6 +274,21 @@ Column {
     width: parent.width
     spacing: Style.space(6)
 
+    // Re-applying is the only way a changed delay or sink reaches the running
+    // loopback modules: target.delay.sec is an instantiation argument, so the
+    // daemon has to come back with the new drop-in. Stop stays independent.
+    Button {
+      visible: surroundTab.panel.surroundEnabled
+      text: "重新应用 4.0"
+      bordered: true
+      foreground: surroundTab.panel.bar.foreground
+      fontFamily: surroundTab.panel.bar.fontFamily
+      // An older state file has no `applied` snapshot, so this must not be
+      // gated on there being a difference: re-applying is always allowed.
+      enabled: !surroundTab.panel.surroundBusy
+      onClicked: surroundTab.panel.reapplySurround()
+    }
+
     Button {
       text: surroundTab.panel.surroundEnabled ? "关闭 4.0" : "启用 4.0"
       bordered: true
@@ -267,14 +297,7 @@ Column {
       enabled: !surroundTab.panel.surroundBusy
       onClicked: {
         if (surroundTab.panel.surroundEnabled) surroundTab.panel.disableSurround()
-        else surroundTab.panel.applySurround(
-          surroundTab.panel.surroundMainSinkName,
-          surroundTab.panel.surroundBluetoothSinkName,
-          surroundTab.panel.surroundDelayMs,
-          surroundTab.panel.surroundCenterMode,
-          surroundTab.panel.surroundCenterSinkName,
-          surroundTab.panel.surroundBassMode,
-          surroundTab.panel.surroundBassSinkName)
+        else surroundTab.panel.reapplySurround()
       }
     }
 

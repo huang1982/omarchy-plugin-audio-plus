@@ -4,6 +4,24 @@
 [Ziryt/omarchy-plugin-audio](https://github.com/Ziryt/omarchy-plugin-audio) 记录如下。
 上游自身的变更史见 `docs/UPSTREAM-README.md`。
 
+## 4.0.6 — 2026-12-13
+
+4.0 页的设置改的是"选择"，真正生效要重写 drop-in 并重启 PipeWire，但界面上的滑块看起来是实时的。
+
+### 新增
+
+- **「重新应用 4.0」按钮**：启用状态下改完延迟/设备，不用先关闭再启用，按一下就用当前选择
+  重写配置。代价仍是约 2 秒静音（`target.delay.sec` 是 `libpipewire-module-loopback` 的
+  实例化参数，运行中的模块改不了，见 4.0.5 的实测）。
+- **未生效提示**：选择与正在运行的配置不一致时，延迟数值旁标「· 未生效」，顶部一行写明
+  「改动尚未生效（当前生效延迟 N 毫秒）」。
+
+### 修复
+
+- "正在生效的值"取自 **drop-in 文件本身**（`~/.config/pipewire/pipewire.conf.d/90-omarchy-surround-4.0.conf`），
+  不是面板里记的副本：重启 shell、手改文件、旧版本写的状态都不会让它说谎。
+- `static-checks.sh` 增加接线检查：`reapplySurround()`、按钮、提示、drop-in 回读任一被删掉就报错。
+
 ## 4.0.5 — 2026-12-13
 
 重启 PipeWire 后固定 `sleep 2` 太短，蓝牙目标设备还没回来，面板就拿着一份缺设备的列表去刷新。

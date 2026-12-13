@@ -53,6 +53,83 @@ function surroundMode(mode) {
   return mode === "separate" ? "separate" : "main"
 }
 
+// --- applied vs selected ---
+// The 4.0 tab edits a selection; the drop-in and the loopback modules only
+// change when it is applied. target.delay.sec is an instantiation argument of
+// libpipewire-module-loopback, so there is no way to change it in a running
+// module — the panel has to say so rather than let a moved slider look live.
+
+function surroundSelection(main, bluetooth, delayMs, centerMode, center, bassMode, bass) {
+  return {
+    main: main || "",
+    bluetooth: bluetooth || "",
+    delayMs: Math.round(Number(delayMs) || 0),
+    centerMode: surroundMode(centerMode),
+    center: center || "",
+    bassMode: surroundMode(bassMode),
+    bass: bass || ""
+  }
+}
+
+// What the config actually routes to. A "main" mode folds that channel into
+// the main sink, so its selected name is irrelevant and must not look like a
+// pending change.
+function surroundEffective(selection) {
+  var s = selection || {}
+  function separate(mode, name, fallback) {
+    return surroundMode(mode) === "separate" ? (name || "") : (fallback || "")
+  }
+  return {
+    main: s.main || "",
+    bluetooth: s.bluetooth || "",
+    delayMs: Math.round(Number(s.delayMs) || 0),
+    center: separate(s.centerMode, s.center, s.main),
+    bass: separate(s.bassMode, s.bass, s.main)
+  }
+}
+
+// Reconstruct the selection a drop-in was written from. The state file can be
+// edited at any time, so the drop-in is the only honest record of what the
+// running loopback modules were built from. Returns null when the text is not
+// one of ours or does not parse.
+function surroundAppliedFromText(text) {
+  if (typeof text !== "string" || text.indexOf(SURROUND_MARKER) === -1) return null
+  function pick(re) {
+    var m = text.match(re)
+    return m ? m[1] : ""
+  }
+  var delay = pick(/target\.delay\.sec *= *([0-9.]+)/)
+  if (delay === "") return null
+  var ms = Math.round(Number(delay) * 1000)
+  if (!isFinite(ms)) return null
+  var centerSplit = text.indexOf("route_center_capture") !== -1
+  var bassSplit = text.indexOf("route_lfe_capture") !== -1
+  return surroundSelection(
+    pick(/route_front_output[\s\S]*?target\.object *= *"([^"]+)"/),
+    pick(/route_rear_output[\s\S]*?target\.object *= *"([^"]+)"/),
+    ms,
+    centerSplit ? "separate" : "main",
+    centerSplit ? pick(/route_center_output[\s\S]*?target\.object *= *"([^"]+)"/) : "",
+    bassSplit ? "separate" : "main",
+    bassSplit ? pick(/route_lfe_output[\s\S]*?target\.object *= *"([^"]+)"/) : "")
+}
+
+function surroundPending(selection, applied) {
+  if (!applied) return false
+  var s = selection || {}
+  // Nothing picked yet: there is no change to report and nothing to apply.
+  if (!s.main && !s.bluetooth) return false
+  var a = surroundEffective(selection)
+  var b = surroundEffective(applied)
+  // The modes decide the channel count and positions of the virtual sink, so a
+  // mode change is a config change even when both names resolve to the same
+  // device.
+  return a.main !== b.main || a.bluetooth !== b.bluetooth
+    || a.delayMs !== b.delayMs || a.center !== b.center || a.bass !== b.bass
+    || surroundMode(s.centerMode) !== surroundMode(applied.centerMode)
+    || surroundMode(s.bassMode) !== surroundMode(applied.bassMode)
+}
+
 // FC and LFE only get their own channels when at least one of them is
 // routed to a separate device. Otherwise the sink stays plain 4.0 and
 // PipeWire's channelmix folds both into the front pair on the way in.

@@ -398,6 +398,25 @@ Panel {
   // keeps whatever state the rollback actually left on disk.
   property bool surroundEnabledBeforeChange: false
   property string surroundStatusText: ""
+  readonly property string surroundConfPath: Quickshell.env("HOME")
+    + "/.config/pipewire/pipewire.conf.d/90-omarchy-surround-4.0.conf"
+  // What the running loopback modules were built from. The drop-in is the only
+  // copy the daemon reads, so reading it back is the one honest answer to "is
+  // what I see running?" — it survives a shell restart, a hand edit, or a
+  // state file written by an older version of this plugin.
+  property var surroundApplied: null
+
+  // True when what the tab shows is not what the loopback modules run. The
+  // delay is an instantiation argument of libpipewire-module-loopback, so a
+  // change only lands on the next apply (drop-in rewrite + daemon restart).
+  property bool surroundPending: Commands.surroundPending(
+    Commands.surroundSelection(surroundMainSinkName, surroundBluetoothSinkName,
+      surroundDelayMs, surroundCenterMode, surroundCenterSinkName,
+      surroundBassMode, surroundBassSinkName),
+    surroundApplied)
+  property string surroundAppliedDelayText: surroundApplied
+    ? Math.round(Number(surroundApplied.delayMs) || 0) + " 毫秒"
+    : "未知"
 
   // A card profile change (switching a card to pro-audio and back) makes
   // PipeWire destroy and recreate every node on that card. While that runs,
@@ -701,6 +720,14 @@ Panel {
     }
   }
 
+  property FileView surroundConfView: FileView {
+    path: root.surroundEnabled ? root.surroundConfPath : ""
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: root.surroundApplied = Commands.surroundAppliedFromText(text())
+  }
+
   // ---- 4.0 wireless surround: selection, apply and state checks ----
   function saveSurroundConfig() {
     surroundConfigFile.save()
@@ -786,6 +813,14 @@ Panel {
     surroundApplyProc.running = true
   }
 
+  // Same operation as enabling, run against the selection already in the
+  // fields. It is the only way a changed delay or sink reaches the running
+  // loopback modules, so the tab offers it as its own button.
+  function reapplySurround() {
+    applySurround(surroundMainSinkName, surroundBluetoothSinkName, surroundDelayMs,
+      surroundCenterMode, surroundCenterSinkName, surroundBassMode, surroundBassSinkName)
+  }
+
   function disableSurround() {
     surroundBusy = true
     surroundStatusText = "正在关闭 4.0 无线拆分..."
@@ -817,6 +852,10 @@ Panel {
       root.surroundBusy = false
       if (code === 0) {
         root.surroundEnabled = true
+        root.surroundApplied = Commands.surroundSelection(
+          root.surroundMainSinkName, root.surroundBluetoothSinkName,
+          root.surroundDelayMs, root.surroundCenterMode, root.surroundCenterSinkName,
+          root.surroundBassMode, root.surroundBassSinkName)
         root.surroundStatusText = "已启用。请在播放器中选择 Surround 4.0 (Virtual)"
       } else {
         // The script rolled the drop-in back, so the old state still holds.
@@ -842,6 +881,7 @@ Panel {
       root.surroundBusy = false
       if (code === 0) {
         root.surroundEnabled = false
+        root.surroundApplied = null
         root.surroundStatusText = "已关闭 4.0 无线拆分"
       } else {
         root.surroundEnabled = root.surroundEnabledBeforeChange

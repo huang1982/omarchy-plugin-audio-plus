@@ -191,4 +191,38 @@ TestCase {
     verify(argv[2].indexOf("sleep 2") === -1)
     compare(argv[3], "surround-remove")
   }
+
+  function test_surroundPending() {
+    // The tab can only tell "changed but not applied" from "running" if the
+    // comparison is exact; without it a moved slider looks live.
+    var applied = Commands.surroundSelection(
+      "alsa_main", "bluez_out", 150, "main", "", "main", "")
+    compare(Commands.surroundPending(applied, applied), false)
+    compare(Commands.surroundPending(null, applied), false)
+    compare(Commands.surroundPending(applied, null), false)
+
+    var slow = Commands.surroundSelection(
+      "alsa_main", "bluez_out", 300, "main", "", "main", "")
+    compare(Commands.surroundPending(slow, applied), true)
+
+    var otherMain = Commands.surroundSelection(
+      "alsa_other", "bluez_out", 150, "main", "", "main", "")
+    compare(Commands.surroundPending(otherMain, applied), true)
+
+    var otherBluetooth = Commands.surroundSelection(
+      "alsa_main", "bluez_other", 150, "main", "", "main", "")
+    compare(Commands.surroundPending(otherBluetooth, applied), true)
+
+    // A channel folded into the main sink ignores its own selected device, so
+    // picking one there is not a pending change.
+    var folded = Commands.surroundSelection(
+      "alsa_main", "bluez_out", 150, "main", "alsa_unused", "main", "alsa_also_unused")
+    compare(Commands.surroundPending(folded, applied), false)
+
+    // Splitting a channel out changes the sink's channel count and positions
+    // even when it resolves to the same device, which is a config change.
+    var split = Commands.surroundSelection(
+      "alsa_main", "bluez_out", 150, "separate", "alsa_main", "main", "")
+    compare(Commands.surroundPending(split, applied), true)
+  }
 }

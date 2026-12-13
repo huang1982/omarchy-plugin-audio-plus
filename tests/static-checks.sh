@@ -26,6 +26,23 @@ for file in $(find "$repo" -name '*.qml' -not -path '*/tests/*' | sort); do
   done
 done
 
+# The 4.0 tab must not be able to look live while the loopback modules still run
+# the previous drop-in: `target.delay.sec` is an instantiation argument, so the
+# only path to a new value is rewrite + restart, and that path must exist.
+check_wiring() {
+  local file=$1 pattern=$2 what=$3
+  if ! grep -qE "$pattern" "$repo/$file"; then
+    echo "$file: missing $what" >&2
+    status=1
+  fi
+}
+check_wiring Panel.qml 'function reapplySurround\(\)' 'reapplySurround()'
+check_wiring Panel.qml 'applySurround\(surroundMainSinkName' 'reapplySurround delegating to applySurround'
+check_wiring Panel.qml 'surroundApplied = Commands\.surroundAppliedFromText\(' 'reading applied state from the drop-in'
+check_wiring Panel.qml 'surroundApplied = null' 'forgetting applied state on disable'
+check_wiring panel/SurroundTab.qml 'panel\.reapplySurround\(\)' 'the re-apply button'
+check_wiring panel/SurroundTab.qml 'surroundPending' 'the not-in-effect notice'
+
 if [ "$status" -eq 0 ]; then
   echo "static-checks: ok"
 fi

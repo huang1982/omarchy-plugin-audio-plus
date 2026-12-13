@@ -224,19 +224,24 @@ function surroundApplyArgs(mainSink, btSink, delayMs, centerMode, centerSink, ba
     "  echo \"refuse: $conf 已存在且不是本插件生成的，未做任何改动\" >&2",
     "  exit 3",
     "fi",
+    "tmpd=\"$(mktemp -d)\"",
+    "trap 'rm -rf \"$tmpd\"' EXIT",
+    // Snapshot exactly what is on disk now. A rollback restores this snapshot,
+    // never $conf.bak: the backup is the user's original from the first apply,
+    // so restoring it would throw away the most recent working configuration.
+    "if [ -f \"$conf\" ]; then cp -f \"$conf\" \"$tmpd/live\"; fi",
     // The first backup is kept for good; re-applying must not overwrite it.
     "if [ -f \"$conf\" ] && [ ! -e \"$conf.bak\" ]; then cp -f \"$conf\" \"$conf.bak\"; fi",
-    "tmp=\"$(mktemp)\"",
-    "trap 'rm -f \"$tmp\"' EXIT",
+    "tmp=\"$tmpd/new\"",
     "cat > \"$tmp\" <<EOF",
     surroundConfigText(center, bass),
     "EOF",
     "mv -f \"$tmp\" \"$conf\"",
-    // A failed restart rolls the drop-in back instead of leaving it applied.
+    // A failed restart puts the previous drop-in back, byte for byte.
     "if ! systemctl --user restart pipewire pipewire-pulse wireplumber; then",
-    "  if [ -e \"$conf.bak\" ]; then cp -f \"$conf.bak\" \"$conf\"; else rm -f \"$conf\"; fi",
+    "  if [ -f \"$tmpd/live\" ]; then mv -f \"$tmpd/live\" \"$conf\"; else rm -f \"$conf\"; fi",
     "  systemctl --user restart pipewire pipewire-pulse wireplumber >/dev/null 2>&1 || true",
-    "  echo \"restart failed, rolled back to the previous drop-in\" >&2",
+    "  echo \"restart failed, the previous drop-in is back in place\" >&2",
     "  exit 4",
     "fi",
     "sleep 2"
@@ -257,17 +262,28 @@ function surroundRemoveArgs() {
     "    echo \"refuse: $conf 不是本插件生成的，未删除\" >&2",
     "    exit 3",
     "  fi",
-    "  mv -f \"$conf\" \"$tmpd/ours\"",
+    "  mv -f \"$conf\" \"$tmpd/live\"",
     "fi",
     "if [ -e \"$conf.bak\" ]; then mv -f \"$conf.bak\" \"$tmpd/bak\"; fi",
     // A backup that isn't ours is the user's original config: put it back.
-    "if [ -e \"$tmpd/bak\" ] && ! grep -qF \"$marker\" \"$tmpd/bak\"; then mv -f \"$tmpd/bak\" \"$conf\"; fi",
+    "restored_bak=0",
+    "if [ -f \"$tmpd/bak\" ] && ! grep -qF \"$marker\" \"$tmpd/bak\"; then",
+    "  mv -f \"$tmpd/bak\" \"$conf\"",
+    "  restored_bak=1",
+    "fi",
     "if ! systemctl --user restart pipewire pipewire-pulse wireplumber; then",
+    // Undo both moves: the user's original comes back out of $conf and into
+    // $conf.bak, an untouched backup returns where it was, then our drop-in
+    // goes back to the live path. Nothing is deleted.
+    "  if [ \"$restored_bak\" = 1 ]; then",
+    "    mv -f \"$conf\" \"$conf.bak\"",
+    "  elif [ -f \"$tmpd/bak\" ]; then",
+    "    mv -f \"$tmpd/bak\" \"$conf.bak\"",
+    "  fi",
     "  rm -f \"$conf\"",
-    "  if [ -e \"$tmpd/ours\" ]; then mv -f \"$tmpd/ours\" \"$conf\"; fi",
-    "  if [ -e \"$tmpd/bak\" ]; then mv -f \"$tmpd/bak\" \"$conf.bak\"; fi",
+    "  if [ -f \"$tmpd/live\" ]; then mv -f \"$tmpd/live\" \"$conf\"; fi",
     "  systemctl --user restart pipewire pipewire-pulse wireplumber >/dev/null 2>&1 || true",
-    "  echo \"restart failed, drop-in restored\" >&2",
+    "  echo \"restart failed, the drop-in and its backup are back in place\" >&2",
     "  exit 4",
     "fi",
     "sleep 2"

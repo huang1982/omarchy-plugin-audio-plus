@@ -128,11 +128,17 @@ TestCase {
 
     // The drop-in carries our marker, a config we did not write is refused
     // instead of silently replaced, the first backup survives re-applying,
-    // and a failed restart rolls back instead of leaving it applied.
+    // and a failed restart puts back exactly what was live — the backup is
+    // the user's original, so restoring it would lose the latest working
+    // configuration.
     verify(argv[2].indexOf("managed-by: huang.audioplus") !== -1)
     verify(argv[2].indexOf("grep -qF") !== -1)
     verify(argv[2].indexOf("exit 3") !== -1)
     verify(argv[2].indexOf('[ ! -e "$conf.bak" ]') !== -1)
+    verify(argv[2].indexOf('cp -f "$conf" "$tmpd/live"') !== -1)
+    verify(argv[2].indexOf('mv -f "$tmpd/live" "$conf"') !== -1)
+    // The rollback must never read the first backup as the fallback.
+    verify(argv[2].indexOf('cp -f "$conf.bak" "$conf"') === -1)
     verify(argv[2].indexOf("exit 4") !== -1)
     compare(Commands.surroundConfigText("main", "main").indexOf("# managed-by: huang.audioplus"), 0)
 
@@ -162,7 +168,11 @@ TestCase {
     verify(argv[2].indexOf("exit 3") !== -1)
     // A backup that isn't ours is the user's original config: restore it.
     verify(argv[2].indexOf('mv -f "$tmpd/bak" "$conf"') !== -1)
-    // A failed restart puts everything back instead of losing the config.
+    verify(argv[2].indexOf("restored_bak=1") !== -1)
+    // A failed restart puts both files back under their own names: the user
+    // backup returns to $conf.bak instead of being deleted with the live path.
+    verify(argv[2].indexOf('mv -f "$conf" "$conf.bak"') !== -1)
+    verify(argv[2].indexOf('mv -f "$tmpd/live" "$conf"') !== -1)
     verify(argv[2].indexOf("exit 4") !== -1)
     compare(argv[3], "surround-remove")
   }

@@ -4,6 +4,27 @@
 [Ziryt/omarchy-plugin-audio](https://github.com/Ziryt/omarchy-plugin-audio) 记录如下。
 上游自身的变更史见 `docs/UPSTREAM-README.md`。
 
+## 4.0.3 — 2026-12-12
+
+市场 review 第二轮（[issue #18056](https://github.com/omacom/omarchy-plugin-marketplace/issues/18056)）
+的最后一条 Medium：失败回滚必须把 live drop-in 和备份各自放回原处。
+
+### 修复
+
+- **apply 回滚不再拿第一个备份当兜底**：写之前把当前 live drop-in 快照到临时目录，
+  重启失败时按快照恢复（原来恢复的是 `$conf.bak`，会丢掉最近一次能用的配置）。
+- **disable 回滚不再丢用户的备份**：原来把用户的原始备份挪进 live 路径，重启失败
+  就 `rm -f "$conf"`，用户的备份随之消失。现在用 `restored_bak` 记住它去了哪里，
+  失败时先把它放回 `$conf.bak`，再把我们的 drop-in 放回 live 路径，一个文件都不删。
+
+### 测试
+
+- 新增 `tests/rollback.sh`：用沙箱 `HOME` + 假的 `systemctl`（可令 restart 失败）
+  真跑这两个脚本，再逐字节比对 live 与备份。7 个用例，已接进 `make test`。
+- 这两个用例在改之前的代码上会失败，正好复现 review 说的两件事：
+  - 旧的 apply 回滚后 live 变成 `user-original`（丢掉了最近可用配置）；
+  - 旧的 disable 回滚后备份变成空（用户的原始备份被删）。
+
 ## 4.0.2 — 2026-12-12
 
 维护者 review（[issue #18056](https://github.com/omacom/omarchy-plugin-marketplace/issues/18056)）指出的三点全部落实。

@@ -244,7 +244,26 @@ function surroundApplyArgs(mainSink, btSink, delayMs, centerMode, centerSink, ba
     "  echo \"restart failed, the previous drop-in is back in place\" >&2",
     "  exit 4",
     "fi",
-    "sleep 2"
+    // Wait for both targets to actually exist instead of guessing a fixed
+    // delay. Measured here: the Bluetooth sink came back ~6 s after the
+    // restart, so a flat `sleep 2` left the panel rebuilding its lists while
+    // the rear target was still missing.
+    // Wait for both targets to actually exist instead of guessing a fixed
+    // delay. Measured here: the Bluetooth sink came back ~6 s after the
+    // restart, so a flat two-second sleep left the panel rebuilding its
+    // lists while the rear target was still missing.
+    "have=\"\"",
+    "i=0",
+    "while [ \"$i\" -lt 30 ]; do",
+    "  i=$((i+1))",
+    "  command -v pactl >/dev/null 2>&1 || break",
+    "  have=\"$(pactl list short sinks 2>/dev/null | awk '{print $2}')\"",
+    "  printf '%s\\n' \"$have\" | grep -qxF \"$1\" || { sleep 0.5; continue; }",
+    "  printf '%s\\n' \"$have\" | grep -qxF \"$2\" || { sleep 0.5; continue; }",
+    "  break",
+    "done",
+    "printf '%s\\n' \"$have\" | grep -qxF \"$2\" || \\",
+    "  echo \"warning: 目标设备 $2 未出现，蓝牙可能未连接\" >&2"
   ].join("\n")
   return ["sh", "-c", script, "surround-apply", mainSink, btSink, delay.toFixed(3), subSink, centerSinkName]
 }
@@ -286,7 +305,22 @@ function surroundRemoveArgs() {
     "  echo \"restart failed, the drop-in and its backup are back in place\" >&2",
     "  exit 4",
     "fi",
-    "sleep 2"
+    // Same waiting problem as the apply path, but the target is whatever the
+    // removed drop-in streamed to: only wait for a Bluetooth sink when that
+    // config actually used one, otherwise this would idle on every disable.
+    "have=\"\"",
+    "if command -v pactl >/dev/null 2>&1 && [ -f \"$tmpd/live\" ] \\",
+    "   && grep -qF 'bluez_output' \"$tmpd/live\"; then",
+    "  i=0",
+    "  while [ \"$i\" -lt 30 ]; do",
+    "    i=$((i+1))",
+    "    have=\"$(pactl list short sinks 2>/dev/null | awk '{print $2}')\"",
+    "    printf '%s\\n' \"$have\" | grep -q '^bluez_output' && break",
+    "    sleep 0.5",
+    "  done",
+    "  printf '%s\\n' \"$have\" | grep -q '^bluez_output' \\",
+    "    || echo \"warning: 蓝牙输出设备未出现\" >&2",
+    "fi"
   ].join("\n")
   return ["sh", "-c", script, "surround-remove"]
 }

@@ -4,6 +4,19 @@
 [Ziryt/omarchy-plugin-audio](https://github.com/Ziryt/omarchy-plugin-audio) 记录如下。
 上游自身的变更史见 `docs/UPSTREAM-README.md`。
 
+## 4.0.5 — 2026-12-13
+
+重启 PipeWire 后固定 `sleep 2` 太短，蓝牙目标设备还没回来，面板就拿着一份缺设备的列表去刷新。
+
+### 修复
+
+- 启用 4.0：重启后**轮询等两个目标 sink 真的出现**（最多 15 秒）再退出，
+  不再猜时间；目标一直不出现时在 stderr 提示「蓝牙可能未连接」。
+- 关闭 4.0：只有当被移除的配置引用了 `bluez_output` 时才等蓝牙回来，
+  普通立体声 4.0 不会白等。
+- 实测：完整重启 `pipewire` / `pipewire-pulse` / `wireplumber` 后，蓝牙 sink
+  约 **6 秒**才重新出现（而旧代码只等 2 秒）。
+
 ## 4.0.4 — 2026-12-13
 
 关闭（或启用）4.0 无线拆分后，面板的「输出」「播放」两个视图空着、看不到设备。

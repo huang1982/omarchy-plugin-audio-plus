@@ -140,6 +140,16 @@ TestCase {
     // The rollback must never read the first backup as the fallback.
     verify(argv[2].indexOf('cp -f "$conf.bak" "$conf"') === -1)
     verify(argv[2].indexOf("exit 4") !== -1)
+    // The restart is followed by waiting for the two targets instead of a
+    // fixed sleep: the Bluetooth sink came back ~6 s late on this machine,
+    // which left the panel refreshing against a sink list missing the rear
+    // target.
+    verify(argv[2].indexOf('pactl list short sinks') !== -1)
+    verify(argv[2].indexOf('grep -qxF "$1"') !== -1)
+    verify(argv[2].indexOf('grep -qxF "$2"') !== -1)
+    verify(argv[2].indexOf('sleep 0.5') !== -1)
+    verify(argv[2].indexOf('未出现') !== -1)
+    verify(argv[2].indexOf("sleep 2") === -1)
     compare(Commands.surroundConfigText("main", "main").indexOf("# managed-by: huang.audioplus"), 0)
 
     var split = Commands.surroundApplyArgs("a", "b", 0, "separate", "c", "separate", "d")
@@ -174,6 +184,11 @@ TestCase {
     verify(argv[2].indexOf('mv -f "$conf" "$conf.bak"') !== -1)
     verify(argv[2].indexOf('mv -f "$tmpd/live" "$conf"') !== -1)
     verify(argv[2].indexOf("exit 4") !== -1)
+    // Disable only waits for a Bluetooth sink when the removed config used
+    // one, so a plain stereo 4.0 disable does not idle waiting for none.
+    verify(argv[2].indexOf("grep -qF 'bluez_output'") !== -1)
+    verify(argv[2].indexOf("sleep 0.5") !== -1)
+    verify(argv[2].indexOf("sleep 2") === -1)
     compare(argv[3], "surround-remove")
   }
 }

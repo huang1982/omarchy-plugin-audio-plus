@@ -558,7 +558,10 @@ Panel {
     onExited: {
       root.refreshCards()
       // Rebuild only after the nodes have settled, never mid-teardown.
-      if (root.profileSwitching) root.profileSettleTimer.restart()
+      // Reach the timer by its bare id: going through the root object reads a
+      // property that does not exist, leaving profileSwitching stuck true and
+      // the lists permanently empty.
+      if (root.profileSwitching) profileSettleTimer.restart()
     }
   }
 
@@ -814,20 +817,22 @@ Panel {
       root.surroundBusy = false
       if (code === 0) {
         root.surroundEnabled = true
-        root.surroundConfigFile.save()
         root.surroundStatusText = "已启用。请在播放器中选择 Surround 4.0 (Virtual)"
       } else {
         // The script rolled the drop-in back, so the old state still holds.
         root.surroundEnabled = root.surroundEnabledBeforeChange
-        root.surroundConfigFile.save()
         root.surroundStatusText = code === 3
           ? "未改动：已有同名配置文件且不是本插件生成的"
           : code === 4
             ? "启用失败，已回滚到原来的配置"
             : "启用失败，请检查 PipeWire 配置"
       }
+      // Refresh before persisting. The lists were last rebuilt while PipeWire
+      // was tearing down, so they can be empty; a failing save must not skip
+      // the refresh and leave the panel with no devices.
       root.refreshDisplayAudioModels()
       root.refreshSurroundState()
+      root.saveSurroundConfig()
     }
   }
 
@@ -837,19 +842,20 @@ Panel {
       root.surroundBusy = false
       if (code === 0) {
         root.surroundEnabled = false
-        root.surroundConfigFile.save()
         root.surroundStatusText = "已关闭 4.0 无线拆分"
       } else {
         root.surroundEnabled = root.surroundEnabledBeforeChange
-        root.surroundConfigFile.save()
         root.surroundStatusText = code === 3
           ? "未删除：该配置文件不是本插件生成的"
           : code === 4
             ? "关闭失败，配置已恢复"
             : "关闭失败"
       }
+      // Same order as the apply path: the panel must regain its device lists
+      // even if writing the state file fails.
       root.refreshDisplayAudioModels()
       root.refreshSurroundState()
+      root.saveSurroundConfig()
     }
   }
 

@@ -4,6 +4,29 @@
 [Ziryt/omarchy-plugin-audio](https://github.com/Ziryt/omarchy-plugin-audio) 记录如下。
 上游自身的变更史见 `docs/UPSTREAM-README.md`。
 
+## 4.0.4 — 2026-12-13
+
+关闭（或启用）4.0 无线拆分后，面板的「输出」「播放」两个视图空着、看不到设备。
+
+### 修复
+
+- **根因**：两个 `Process.onExited` 处理器把 `id:` 当成属性访问，写成
+  `root.surroundConfigFile.save()` / `root.profileSettleTimer.restart()`。`id` 只能
+  用裸标识符访问，`root.<id>` 求值为 `undefined`，调用时抛
+  `TypeError: Cannot call method 'save' of undefined`（shell 日志里可见），
+  **其后的 `refreshDisplayAudioModels()` 就不再执行**——而这时列表正是
+  PipeWire 重启期间拍下的空快照，于是一直空着。
+- 换成裸 id / `saveSurroundConfig()`，并把刷新提到写状态文件**之前**：
+  保存失败也不该让面板留在空列表上。
+- 换声卡 profile 的路径有同一个笔误：`profileSwitching` 会永久卡在 `true`，
+  此后所有刷新都提前返回——同样表现为看不到设备。已一并修掉。
+
+### 测试
+
+- 新增 `tests/static-checks.sh`（挂进 `make test`）：扫所有 `*.qml`，找出把
+  本文件里只有 `id:` 的对象用 `root.`/`panel.` 访问的地方，并把命中行打出来。
+  对 4.0.3 的代码它会报出上面两处。`qmllint` 查不出这类错误。
+
 ## 4.0.3 — 2026-12-12
 
 市场 review 第二轮（[issue #18056](https://github.com/omacom/omarchy-plugin-marketplace/issues/18056)）

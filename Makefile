@@ -5,6 +5,7 @@ QMLTESTRUNNER ?= /usr/lib/qt6/bin/qmltestrunner
 # Headless; the same QV4 engine Quickshell runs the plugin in.
 test:
 	QT_QPA_PLATFORM=offscreen $(QMLTESTRUNNER) -silent -input tests
+	tests/static-checks.sh
 	tests/rollback.sh
 
 coverage:
